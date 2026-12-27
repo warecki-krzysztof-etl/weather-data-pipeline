@@ -1,0 +1,54 @@
+[2026-12-25T09:24:36.672+0000] {local_task_job_runner.py:120} INFO - ::group::Pre task execution logs
+[2026-12-25T09:24:36.696+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: medalion_architecture.load_raw_data scheduled__2026-12-25T08:00:00+00:00 [queued]>
+[2026-12-25T09:24:36.706+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: medalion_architecture.load_raw_data scheduled__2026-12-25T08:00:00+00:00 [queued]>
+[2026-12-25T09:24:36.706+0000] {taskinstance.py:2306} INFO - Starting attempt 2 of 3
+[2026-12-25T09:24:36.898+0000] {taskinstance.py:2330} INFO - Executing <Task(PythonOperator): load_raw_data> on 2026-12-25 08:00:00+00:00
+[2026-12-25T09:24:36.909+0000] {warnings.py:110} WARNING - /home/airflow/.local/lib/python3.12/site-packages/airflow/task/task_runner/standard_task_runner.py:61: DeprecationWarning: This process (pid=191) is multi-threaded, use of fork() may lead to deadlocks in the child.
+  pid = os.fork()
+
+[2026-12-25T09:24:36.910+0000] {standard_task_runner.py:63} INFO - Started process 194 to run task
+[2026-12-25T09:24:36.910+0000] {standard_task_runner.py:90} INFO - Running: ['airflow', 'tasks', 'run', 'medalion_architecture', 'load_raw_data', 'scheduled__2026-12-25T08:00:00+00:00', '--job-id', '13', '--raw', '--subdir', 'DAGS_FOLDER/medalion_architecture.py', '--cfg-path', '/tmp/tmp92vjvq_z']
+[2026-12-25T09:24:36.912+0000] {standard_task_runner.py:91} INFO - Job 13: Subtask load_raw_data
+[2026-12-25T09:24:36.951+0000] {task_command.py:426} INFO - Running <TaskInstance: medalion_architecture.load_raw_data scheduled__2026-12-25T08:00:00+00:00 [running]> on host 6905a88aeb14
+[2026-12-25T09:24:37.023+0000] {taskinstance.py:2648} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='chrisdata' AIRFLOW_CTX_DAG_ID='medalion_architecture' AIRFLOW_CTX_TASK_ID='load_raw_data' AIRFLOW_CTX_EXECUTION_DATE='2026-12-25T08:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='2' AIRFLOW_CTX_DAG_RUN_ID='scheduled__2026-12-25T08:00:00+00:00'
+[2026-12-25T09:24:37.024+0000] {taskinstance.py:430} INFO - ::endgroup::
+[2026-12-25T09:24:37.036+0000] {load_bronze_layer.py:15} INFO - -----Starting loading data from /opt/airflow/data/reference/cities.csv-----
+[2026-12-25T09:24:37.043+0000] {load_bronze_layer.py:22} INFO - Loaded 409 rows
+[2026-12-25T09:24:37.048+0000] {load_bronze_layer.py:81} INFO - Fetching batch 0 to 49 cities
+[2026-12-25T09:24:37.269+0000] {load_bronze_layer.py:81} INFO - Fetching batch 50 to 99 cities
+[2026-12-25T09:24:37.343+0000] {load_bronze_layer.py:81} INFO - Fetching batch 100 to 149 cities
+[2026-12-25T09:24:37.416+0000] {load_bronze_layer.py:81} INFO - Fetching batch 150 to 199 cities
+[2026-12-25T09:24:37.483+0000] {load_bronze_layer.py:81} INFO - Fetching batch 200 to 249 cities
+[2026-12-25T09:24:37.549+0000] {load_bronze_layer.py:81} INFO - Fetching batch 250 to 299 cities
+[2026-12-25T09:24:37.621+0000] {load_bronze_layer.py:81} INFO - Fetching batch 300 to 349 cities
+[2026-12-25T09:24:37.656+0000] {taskinstance.py:441} INFO - ::group::Post task execution logs
+[2026-12-25T09:24:37.657+0000] {taskinstance.py:2905} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 465, in _execute_task
+    result = _execute_callable(context=context, **execute_callable_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 432, in _execute_callable
+    return execute_callable(context=context, **execute_callable_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/baseoperator.py", line 400, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 235, in execute
+    return_value = self.execute_callable()
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 252, in execute_callable
+    return self.python_callable(*self.op_args, **self.op_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/scripts/load_bronze_layer.py", line 82, in bronze_layer_records
+    payload = fetch_batch(session, batch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/scripts/load_bronze_layer.py", line 41, in fetch_batch
+    response.raise_for_status()
+  File "/home/airflow/.local/lib/python3.12/site-packages/requests/models.py", line 1021, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://api.open-meteo.com/v1/forecast?latitude=20.58806%2C31.2106%2C21.12183%2C21.42664%2C39.95238%2C11.56245%2C25.28022%2C33.5102%2C30.18414%2C23.04893%2C6.14978%2C31.46784%2C-36.84853%2C32.65246%2C30.76451%2C51.1801%2C-17.82772%2C6.30054%2C25.43944%2C35.52056%2C-16.67861%2C29.42412%2C34.6913%2C41.10778%2C59.32938%2C31.72024%2C10.03711%2C48.13743%2C22.80979%2C-1.45583%2C56.85733%2C-30.03283%2C40.78343%2C19.99727%2C28.66266%2C-25.28646%2C29.31506%2C20.72111%2C-5.14861%2C-34.92866%2C24.91389%2C9.919%2C29.10678%2C35.02107%2C30.1764%2C29.03205%2C3.1412%2C38.73222%2C34.7986%2C35.83266&longitude=-100.38806%2C107.46308%2C-101.68253%2C39.82563%2C-75.16362%2C104.91601%2C110.29639%2C36.29128%2C67.00141%2C112.46091%2C6.78569%2C104.68168%2C174.76349%2C51.67462%2C108.39586%2C71.44598%2C31.05337%2C-10.7969%2C119.01028%2C139.71722%2C-49.25389%2C-98.49363%2C135.183%2C121.14167%2C18.06871%2C-106.46084%2C105.78825%2C11.57549%2C89.56439%2C-48.50444%2C60.61529%2C-51.23019%2C-73.96625%2C73.79096%2C121.43312%2C-57.647%2C120.07676%2C-103.38742%2C119.43194%2C138.59863%2C118.58583%2C78.11953%2C119.64421%2C135.75385%2C121.2457%2C111.69844%2C101.68653%2C35.48528%2C114.30742%2C50.99155&current=temperature_2m%2Crelative_humidity_2m%2Csurface_pressure%2Cwind_speed_10m%2Cprecipitation&timezone=auto
+[2026-12-25T09:24:37.667+0000] {taskinstance.py:1206} INFO - Marking task as UP_FOR_RETRY. dag_id=medalion_architecture, task_id=load_raw_data, run_id=scheduled__2026-12-25T08:00:00+00:00, execution_date=20261225T080000, start_date=20261225T092436, end_date=20261225T092437
+[2026-12-25T09:24:37.683+0000] {standard_task_runner.py:110} ERROR - Failed to execute job 13 for task load_raw_data (429 Client Error: Too Many Requests for url: https://api.open-meteo.com/v1/forecast?latitude=20.58806%2C31.2106%2C21.12183%2C21.42664%2C39.95238%2C11.56245%2C25.28022%2C33.5102%2C30.18414%2C23.04893%2C6.14978%2C31.46784%2C-36.84853%2C32.65246%2C30.76451%2C51.1801%2C-17.82772%2C6.30054%2C25.43944%2C35.52056%2C-16.67861%2C29.42412%2C34.6913%2C41.10778%2C59.32938%2C31.72024%2C10.03711%2C48.13743%2C22.80979%2C-1.45583%2C56.85733%2C-30.03283%2C40.78343%2C19.99727%2C28.66266%2C-25.28646%2C29.31506%2C20.72111%2C-5.14861%2C-34.92866%2C24.91389%2C9.919%2C29.10678%2C35.02107%2C30.1764%2C29.03205%2C3.1412%2C38.73222%2C34.7986%2C35.83266&longitude=-100.38806%2C107.46308%2C-101.68253%2C39.82563%2C-75.16362%2C104.91601%2C110.29639%2C36.29128%2C67.00141%2C112.46091%2C6.78569%2C104.68168%2C174.76349%2C51.67462%2C108.39586%2C71.44598%2C31.05337%2C-10.7969%2C119.01028%2C139.71722%2C-49.25389%2C-98.49363%2C135.183%2C121.14167%2C18.06871%2C-106.46084%2C105.78825%2C11.57549%2C89.56439%2C-48.50444%2C60.61529%2C-51.23019%2C-73.96625%2C73.79096%2C121.43312%2C-57.647%2C120.07676%2C-103.38742%2C119.43194%2C138.59863%2C118.58583%2C78.11953%2C119.64421%2C135.75385%2C121.2457%2C111.69844%2C101.68653%2C35.48528%2C114.30742%2C50.99155&current=temperature_2m%2Crelative_humidity_2m%2Csurface_pressure%2Cwind_speed_10m%2Cprecipitation&timezone=auto; 194)
+[2026-12-25T09:24:37.726+0000] {local_task_job_runner.py:240} INFO - Task exited with return code 1
+[2026-12-25T09:24:37.748+0000] {taskinstance.py:3498} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2026-12-25T09:24:37.749+0000] {local_task_job_runner.py:222} INFO - ::endgroup::

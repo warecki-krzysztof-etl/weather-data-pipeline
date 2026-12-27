@@ -1,0 +1,48 @@
+[2026-12-27T07:00:01.499+0000] {local_task_job_runner.py:120} INFO - ::group::Pre task execution logs
+[2026-12-27T07:00:01.527+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: medalion_architecture.load_raw_data scheduled__2026-12-27T06:00:00+00:00 [queued]>
+[2026-12-27T07:00:01.536+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: medalion_architecture.load_raw_data scheduled__2026-12-27T06:00:00+00:00 [queued]>
+[2026-12-27T07:00:01.537+0000] {taskinstance.py:2306} INFO - Starting attempt 1 of 2
+[2026-12-27T07:00:01.748+0000] {taskinstance.py:2330} INFO - Executing <Task(PythonOperator): load_raw_data> on 2026-12-27 06:00:00+00:00
+[2026-12-27T07:00:01.756+0000] {warnings.py:110} WARNING - /home/airflow/.local/lib/python3.12/site-packages/airflow/task/task_runner/standard_task_runner.py:61: DeprecationWarning: This process (pid=2237) is multi-threaded, use of fork() may lead to deadlocks in the child.
+  pid = os.fork()
+
+[2026-12-27T07:00:01.757+0000] {standard_task_runner.py:63} INFO - Started process 2239 to run task
+[2026-12-27T07:00:01.758+0000] {standard_task_runner.py:90} INFO - Running: ['airflow', 'tasks', 'run', 'medalion_architecture', 'load_raw_data', 'scheduled__2026-12-27T06:00:00+00:00', '--job-id', '30', '--raw', '--subdir', 'DAGS_FOLDER/medalion_architecture.py', '--cfg-path', '/tmp/tmpyvqwkoy7']
+[2026-12-27T07:00:01.760+0000] {standard_task_runner.py:91} INFO - Job 30: Subtask load_raw_data
+[2026-12-27T07:00:01.808+0000] {task_command.py:426} INFO - Running <TaskInstance: medalion_architecture.load_raw_data scheduled__2026-12-27T06:00:00+00:00 [running]> on host 6905a88aeb14
+[2026-12-27T07:00:01.896+0000] {taskinstance.py:2648} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='chrisdata' AIRFLOW_CTX_DAG_ID='medalion_architecture' AIRFLOW_CTX_TASK_ID='load_raw_data' AIRFLOW_CTX_EXECUTION_DATE='2026-12-27T06:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='scheduled__2026-12-27T06:00:00+00:00'
+[2026-12-27T07:00:01.898+0000] {taskinstance.py:430} INFO - ::endgroup::
+[2026-12-27T07:00:01.911+0000] {load_bronze_layer.py:15} INFO - -----Starting loading data from /opt/airflow/data/reference/cities.csv-----
+[2026-12-27T07:00:01.918+0000] {load_bronze_layer.py:22} INFO - Loaded 409 rows
+[2026-12-27T07:00:01.925+0000] {load_bronze_layer.py:81} INFO - Fetching batch 0 to 49 cities
+[2026-12-27T07:00:02.094+0000] {taskinstance.py:441} INFO - ::group::Post task execution logs
+[2026-12-27T07:00:02.095+0000] {taskinstance.py:2905} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 465, in _execute_task
+    result = _execute_callable(context=context, **execute_callable_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 432, in _execute_callable
+    return execute_callable(context=context, **execute_callable_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/baseoperator.py", line 400, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 235, in execute
+    return_value = self.execute_callable()
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 252, in execute_callable
+    return self.python_callable(*self.op_args, **self.op_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/scripts/load_bronze_layer.py", line 82, in bronze_layer_records
+    payload = fetch_batch(session, batch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/scripts/load_bronze_layer.py", line 41, in fetch_batch
+    response.raise_for_status()
+  File "/home/airflow/.local/lib/python3.12/site-packages/requests/models.py", line 1021, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 503 Server Error: Service Unavailable for url: https://api.open-meteo.com/v1/forecast?latitude=31.22222%2C29.56026%2C30.66667%2C39.9075%2C23.11667%2C22.54554%2C-4.32758%2C41.01384%2C6.45407%2C10.82302%2C39.14222%2C30.58333%2C31.558%2C34.25833%2C19.07283%2C-23.5475%2C19.42847%2C30.29365%2C24.8608%2C28.65195%2C55.75204%2C23.7104%2C37.566%2C45.75%2C35.6895%2C23.01797%2C30.06263%2C31.86389%2C-26.20227%2C36.71%2C32.06167%2C41.79222%2C23.02677%2C51.50853%2C40.71427%2C-6.21462%2C12.97194%2C36.66833%2C21.0245%2C25.05306%2C-12.04318%2C4.60971%2C38.91222%2C22.27832%2C33.34058%2C37.9867%2C36.06488%2C35.69439%2C37.47649%2C17.38405&longitude=121.45806%2C106.55771%2C104.06667%2C116.39723%2C113.25%2C114.0683%2C15.31357%2C28.94966%2C3.39467%2C106.62965%2C117.17667%2C114.26667%2C74.35071%2C108.92861%2C72.88261%2C-46.63611%2C-99.12766%2C120.16142%2C67.0104%2C77.23149%2C37.61781%2C90.40744%2C126.9784%2C126.65%2C139.69171%2C113.74866%2C31.24967%2C117.28083%2C28.04363%2C119.10194%2C118.77778%2C123.43278%2C113.13148%2C-0.12574%2C-74.00597%2C106.84513%2C77.59369%2C116.99722%2C105.84117%2C121.52639%2C-77.02824%2C-74.08175%2C121.60222%2C114.17469%2C44.40088%2C106.201%2C120.38042%2C51.42151%2C121.44081%2C78.45636&current=temperature_2m%2Crelative_humidity_2m%2Csurface_pressure%2Cwind_speed_10m%2Cprecipitation&timezone=auto
+[2026-12-27T07:00:02.106+0000] {taskinstance.py:1206} INFO - Marking task as UP_FOR_RETRY. dag_id=medalion_architecture, task_id=load_raw_data, run_id=scheduled__2026-12-27T06:00:00+00:00, execution_date=20261227T060000, start_date=20261227T070001, end_date=20261227T070002
+[2026-12-27T07:00:02.122+0000] {standard_task_runner.py:110} ERROR - Failed to execute job 30 for task load_raw_data (503 Server Error: Service Unavailable for url: https://api.open-meteo.com/v1/forecast?latitude=31.22222%2C29.56026%2C30.66667%2C39.9075%2C23.11667%2C22.54554%2C-4.32758%2C41.01384%2C6.45407%2C10.82302%2C39.14222%2C30.58333%2C31.558%2C34.25833%2C19.07283%2C-23.5475%2C19.42847%2C30.29365%2C24.8608%2C28.65195%2C55.75204%2C23.7104%2C37.566%2C45.75%2C35.6895%2C23.01797%2C30.06263%2C31.86389%2C-26.20227%2C36.71%2C32.06167%2C41.79222%2C23.02677%2C51.50853%2C40.71427%2C-6.21462%2C12.97194%2C36.66833%2C21.0245%2C25.05306%2C-12.04318%2C4.60971%2C38.91222%2C22.27832%2C33.34058%2C37.9867%2C36.06488%2C35.69439%2C37.47649%2C17.38405&longitude=121.45806%2C106.55771%2C104.06667%2C116.39723%2C113.25%2C114.0683%2C15.31357%2C28.94966%2C3.39467%2C106.62965%2C117.17667%2C114.26667%2C74.35071%2C108.92861%2C72.88261%2C-46.63611%2C-99.12766%2C120.16142%2C67.0104%2C77.23149%2C37.61781%2C90.40744%2C126.9784%2C126.65%2C139.69171%2C113.74866%2C31.24967%2C117.28083%2C28.04363%2C119.10194%2C118.77778%2C123.43278%2C113.13148%2C-0.12574%2C-74.00597%2C106.84513%2C77.59369%2C116.99722%2C105.84117%2C121.52639%2C-77.02824%2C-74.08175%2C121.60222%2C114.17469%2C44.40088%2C106.201%2C120.38042%2C51.42151%2C121.44081%2C78.45636&current=temperature_2m%2Crelative_humidity_2m%2Csurface_pressure%2Cwind_speed_10m%2Cprecipitation&timezone=auto; 2239)
+[2026-12-27T07:00:02.172+0000] {local_task_job_runner.py:240} INFO - Task exited with return code 1
+[2026-12-27T07:00:02.203+0000] {taskinstance.py:3498} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2026-12-27T07:00:02.206+0000] {local_task_job_runner.py:222} INFO - ::endgroup::
