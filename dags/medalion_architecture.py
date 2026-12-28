@@ -11,6 +11,8 @@ if str(AIRFLOW_HOME) not in sys.path:
 from scripts.batch_silver_layer import flatten_bronze_records
 from scripts.load_bronze_layer import bronze_layer_records
 from scripts.postgres_load_data import load_data_to_postgres
+from scripts.quality_gate import struct_validation
+
 
 default_args = {
     'owner': 'chrisdata',
@@ -27,6 +29,7 @@ with DAG(
     start_date = datetime(2026,12,25),
     schedule = "0 * * * *",
     catchup = False,
+    max_active_runs = 1,
 ) as dag:
     task1 = PythonOperator(
         task_id="load_raw_data",
@@ -52,4 +55,12 @@ with DAG(
         }
     )
 
-    task1 >> task2 >> task3
+    quality_gate = PythonOperator(
+        task_id = "quality_gate",
+        python_callable = struct_validation,
+        op_kwargs = {
+            "input_path": Path("/opt/airflow/data/silver_layer.parquet")
+        }
+    )
+
+    task1 >> task2 >> quality_gate >> task3

@@ -2,6 +2,7 @@ import requests
 import pandas as pd
 import numpy as np
 import logging
+import time
 from pathlib import Path
 from datetime import  datetime, timezone
 
@@ -34,16 +35,34 @@ def build_params(batch: list[dict]) -> dict:
         "timezone": "auto",
     }
 
-def fetch_batch(session: requests.Session, batch: list[dict]):
+def fetch_batch(session: requests.Session, batch: list[dict], max_retries: int = 3):
     url = "https://api.open-meteo.com/v1/forecast"
-    try:
-        response = session.get(url, params=build_params(batch), timeout=20)
-        response.raise_for_status()
-        return response.json()
-    except ConnectionError as e:
-        logger.critical(f"Error with connection: {e}")
-        raise
+    params = build_params(batch)
 
+    for attempt in range(max_retries):
+        try:
+            response = session.get(url, params=params, timeout=20)
+
+            if response.status_code == 429:
+                retry_after = response.headers.get("Retry-After")
+                wait_seconds = int(retry_after) if retry_after and retry_after.isdigit() else 10 * (attempt + 1)
+                logger.warning(
+                    "HTTP 429 (Too Many Requests). Waiting %ds before retry (%d/%d)",
+                    wait_seconds,
+                    attempt + 1,
+                    max_retries,
+                )
+                time.sleep(wait_seconds)
+                continue
+
+            response.raise_for_status()
+            return response.json()
+
+        except requests.RequestException as e:
+            logger.critical("Error with request: %s", e)
+            raise
+
+    raise RuntimeError(f"Open-Meteo returned 429 after {max_retries} retries")
 
 def pair_batch_with_payload(
         batch: list[dict],
@@ -82,6 +101,7 @@ def bronze_layer_records(input_path: Path, output_path: Path, batch_size: int = 
                 payload = fetch_batch(session, batch)
                 paired = pair_batch_with_payload(batch, payload)
                 all_paired.extend(paired)
+                time.sleep(1)
     
         bronze_layer_data = pd.DataFrame(all_paired)
         output_path.parent.mkdir(parents=True, 
@@ -96,4 +116,4 @@ def bronze_layer_records(input_path: Path, output_path: Path, batch_size: int = 
     
         logger.info("Data already fetched. Paired records: %d", len(all_paired))
 
-        return output_path
+        return str(output_path)

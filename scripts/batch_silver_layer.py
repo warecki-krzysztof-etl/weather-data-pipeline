@@ -52,7 +52,7 @@ def flatten_bronze_records(input_path: Path, output_path: Path) -> Path:
 
     silver_df = pd.DataFrame(rows)
     if silver_df.empty:
-        return output_path
+        return str(output_path)
 
     silver_df["observed_at"] = pd.to_datetime(silver_df["observed_at"], errors="coerce")
     silver_df["fetched_at"] = pd.to_datetime(
@@ -66,4 +66,4 @@ def flatten_bronze_records(input_path: Path, output_path: Path) -> Path:
     silver_df.to_parquet(output_path, 
                                 index=False)
 
-    return output_path
+    return str(output_path)
